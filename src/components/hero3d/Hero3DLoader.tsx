@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { heroInteraction } from "./interaction";
 import type { SceneQuality } from "./HeroScene";
@@ -25,11 +25,34 @@ function detectTier(): Tier {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
   if (!gl) return "low";
-  if (window.innerWidth < 768) return "medium"; // 移动端默认中档
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  const mem = nav.deviceMemory ?? 8;
-  const cores = navigator.hardwareConcurrency ?? 4;
-  return mem >= 8 || cores >= 8 ? "high" : "medium";
+  let tier: SceneQuality;
+  if (window.innerWidth < 768) {
+    tier = "medium"; // 移动端默认中档
+  } else {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const mem = nav.deviceMemory ?? 8;
+    const cores = navigator.hardwareConcurrency ?? 4;
+    tier = mem >= 8 || cores >= 8 ? "high" : "medium";
+  }
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return tier;
+}
+
+/** 场景加载/运行失败时静默退回海报与渐变，不影响页面其余部分 */
+class HeroSceneBoundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  state: { failed: boolean } = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 /** 点击/拖拽目标是否为 Hero 空白区（按钮、链接、Logo、标题、副标题不参与交互） */
@@ -44,28 +67,35 @@ export default function Hero3DLoader() {
   const [tier, setTier] = useState<Tier | null>(null);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(false);
+  const handleReady = useCallback(() => setVisible(true), []);
+  const handleError = useCallback(() => setVisible(false), []);
 
-  // LCP 之后空闲时再加载 3D，永不阻塞首屏内容
+  // 尽早开始下载/解析 three.js chunk，但不超过首屏渲染的关键窗口
   useEffect(() => {
     const detected = detectTier();
     setTier(detected);
     if (detected === "low") return;
 
-    const start = () => setReady(true);
+    let cancelled = false;
+    const start = () => {
+      if (cancelled) return;
+      import("./HeroScene")
+        .then(() => {
+          if (!cancelled) setReady(true);
+        })
+        .catch(() => {});
+    };
     const ric = window.requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
-    if (ric) {
-      const id = ric(start, { timeout: 1600 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = window.setTimeout(start, 400);
-    return () => window.clearTimeout(timer);
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    if (ric) idleId = ric(start, { timeout: 250 });
+    else timer = window.setTimeout(start, 120);
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    const t = window.setTimeout(() => setVisible(true), 80);
-    return () => window.clearTimeout(t);
-  }, [ready]);
 
   // 能量波配色（冰蓝）
   useEffect(() => {
@@ -130,6 +160,13 @@ export default function Hero3DLoader() {
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointerleave", onLeave);
+      heroInteraction.dragging = false;
+      heroInteraction.dragOffset = 0;
+      heroInteraction.dragVel = 0;
+      heroInteraction.inside = false;
+      heroInteraction.px = 0;
+      heroInteraction.py = 0;
+      el.style.cursor = "";
     };
   }, []);
 
@@ -158,14 +195,29 @@ export default function Hero3DLoader() {
         />
       </div>
 
+      {/* 轻量静态海报：3D 首帧就绪前先给出完整画面，失败时也保留 */}
+      <div
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${mask} ${
+          visible ? "opacity-0" : "opacity-100"
+        }`}
+        style={{
+          backgroundImage: 'url("/images/hero-poster.webp")',
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+        aria-hidden
+      />
+
       {showScene && (
         <div
-          className={`absolute inset-0 transition-opacity duration-1000 ${mask} ${
+          className={`absolute inset-0 transition-opacity duration-300 ${mask} ${
             visible ? "opacity-90" : "opacity-0"
           }`}
           aria-hidden
         >
-          <HeroScene quality={tier as SceneQuality} />
+          <HeroSceneBoundary onError={handleError}>
+            <HeroScene quality={tier as SceneQuality} onReady={handleReady} />
+          </HeroSceneBoundary>
         </div>
       )}
     </div>

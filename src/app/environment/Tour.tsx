@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as T from "three";
 import { buildRoom, exhibits, exhibitPhotos, type Seat } from "./room";
 import { gestures, loadAvatar, type Avatar, type Character } from "./avatar";
+import { preloadAvatarBytes } from "./avatarBytes";
 import { softwareRenderer } from "./software";
 import SoundPlayer from "./SoundPlayer";
 import { createFootsteps } from "./footsteps";
@@ -58,7 +59,7 @@ export default function Tour() {
     [software, setSoftware] = useState(false),
     [locked, setLocked] = useState(false),
     [view, setView] = useState<View>("chibi"),
-    [notice, setNotice] = useState("正在加载白龙娘…"),
+    [notice, setNotice] = useState("正在加载 Q 版白龙娘…"),
     [seat, setSeat] = useState(""),
     [seated, setSeated] = useState(false),
     [menu, setMenu] = useState(false),
@@ -114,8 +115,13 @@ export default function Tour() {
       player = new T.Vector3(),
       target = new T.Vector3();
     let actor: Avatar | undefined,
-      loading: AbortController | undefined,
       lastKind: Character = "chibi";
+    let alive = true;
+    let selectSeq = 0;
+    let cancelPrefetch: (() => void) | undefined;
+    const avatars = new Map<Character, Avatar>();
+    const pending = new Map<Character, Promise<Avatar>>();
+    const pendingControllers = new Map<Character, AbortController>();
     let sitting: Seat | undefined, candidate: Seat | undefined;
     let previousCamera = { yaw, elevation, distance };
     let petIndex = 0;
@@ -181,17 +187,94 @@ export default function Tour() {
       if (document.pointerLockElement === el) document.exitPointerLock();
       dirty = true;
     }
+    function avatarLabel(kind: Character) {
+      return kind === "chibi" ? "Q 版白龙娘" : "白龙娘";
+    }
+    function onAvatarProgress(kind: Character) {
+      return (loaded: number, total: number) => {
+        if (!alive) return;
+        const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+        setNotice(
+          percent > 0 && percent < 100
+            ? `正在加载${avatarLabel(kind)}… ${percent}%`
+            : `正在加载${avatarLabel(kind)}…`,
+        );
+      };
+    }
+    function obtainAvatar(kind: Character) {
+      const cached = avatars.get(kind);
+      if (cached) return Promise.resolve(cached);
+      const existing = pending.get(kind);
+      if (existing) return existing;
+      const controller = new AbortController();
+      pendingControllers.set(kind, controller);
+      const task = loadAvatar(kind, controller.signal).then(
+        (next) => {
+          pending.delete(kind);
+          pendingControllers.delete(kind);
+          if (!alive || controller.signal.aborted) {
+            next.dispose();
+            throw new DOMException("Aborted", "AbortError");
+          }
+          avatars.set(kind, next);
+          return next;
+        },
+        (error) => {
+          pending.delete(kind);
+          pendingControllers.delete(kind);
+          throw error;
+        },
+      );
+      pending.set(kind, task);
+      return task;
+    }
+    function detachActor() {
+      if (!actor) return;
+      actor.group.removeFromParent();
+      actor = undefined;
+    }
+    function disposeAvatars() {
+      pendingControllers.forEach((controller) => controller.abort());
+      pendingControllers.clear();
+      pending.clear();
+      avatars.forEach((avatar) => avatar.dispose());
+      avatars.clear();
+      actor = undefined;
+    }
+    function prefetchOther(done: Character) {
+      const other: Character = done === "chibi" ? "pianist" : "chibi";
+      if (!alive || avatars.has(other) || pending.has(other)) return;
+      const nav = navigator as Navigator & {
+        connection?: { saveData?: boolean };
+        deviceMemory?: number;
+      };
+      // 开启省流量或内存很小的设备不做后台预取
+      if (nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4) return;
+      const run = () => {
+        if (!alive || avatars.has(other) || pending.has(other)) return;
+        obtainAvatar(other).catch(() => {});
+      };
+      const ric = window.requestIdleCallback as
+        | ((cb: () => void, options?: { timeout: number }) => number)
+        | undefined;
+      if (ric) {
+        const id = ric(run, { timeout: 2500 });
+        cancelPrefetch = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(run, 800);
+        cancelPrefetch = () => window.clearTimeout(id);
+      }
+    }
     async function select(v: View) {
       if (software) return;
-      loading?.abort();
+      const token = ++selectSeq;
       setMenu(false);
       setAction("");
       gesture = "";
       remaining = 0;
       if (v === "first") {
         leaveSeat();
-        actor?.dispose();
-        actor = undefined;
+        detachActor();
         setSeat("");
         candidate = undefined;
         setView("first");
@@ -205,29 +288,35 @@ export default function Tour() {
         return;
       }
       setView(v);
-      setNotice("正在加载" + (v === "chibi" ? "Q 版白龙娘" : "白龙娘") + "…");
-      loading = new AbortController();
-      const { signal } = loading;
+      const cached = avatars.get(v);
+      if (!cached) setNotice("正在加载" + avatarLabel(v) + "…");
+      const progress = onAvatarProgress(v);
+      if (!cached) void preloadAvatarBytes(v, progress).catch(() => {});
+      let next: Avatar;
       try {
-        const next = await loadAvatar(v, signal);
-        if (signal.aborted) {
-          next.dispose();
-          return;
-        }
-        if (!actor) facing = yaw;
-        actor?.dispose();
-        actor = next;
-        scene.add(next.group);
-        lastKind = v;
-        rest = 0;
-        setNotice("");
-        dirty = true;
+        next = cached ?? (await obtainAvatar(v));
       } catch {
-        if (signal.aborted) return;
+        if (!alive || token !== selectSeq) return;
         setView(actor?.kind ?? "first");
         setNotice("角色加载失败，请重新选择");
         dirty = true;
+        return;
       }
+      if (!alive || token !== selectSeq) return;
+      if (actor === next) {
+        setView(v);
+        setNotice("");
+        return;
+      }
+      if (!actor) facing = yaw;
+      detachActor();
+      actor = next;
+      scene.add(next.group);
+      lastKind = v;
+      rest = 0;
+      setNotice("");
+      dirty = true;
+      prefetchOther(v);
     }
     function jump(i: number) {
       const [x, z, a, b] = poses[i];
@@ -555,11 +644,12 @@ export default function Tour() {
     }
     frame = requestAnimationFrame(tick);
     return () => {
+      alive = false;
+      cancelPrefetch?.();
       controller.abort();
       footsteps.dispose();
       controls.current = null;
-      loading?.abort();
-      actor?.dispose();
+      disposeAvatars();
       cancelAnimationFrame(frame);
       room.dispose();
       renderer?.dispose();

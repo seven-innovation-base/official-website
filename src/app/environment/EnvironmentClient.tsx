@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect } from "react";
+
+import { preloadAvatarBytes } from "./avatarBytes";
 
 // three.js 场景较大，按需加载，先渲染轻量占位
 const Tour = dynamic(() => import("./Tour"), {
@@ -13,5 +16,10 @@ const Tour = dynamic(() => import("./Tour"), {
 });
 
 export default function EnvironmentClient() {
+  // 进入页面就并行下载默认角色模型，不等 Tour chunk 和房间初始化
+  useEffect(() => {
+    void preloadAvatarBytes("chibi").catch(() => {});
+  }, []);
+
   return <Tour />;
 }

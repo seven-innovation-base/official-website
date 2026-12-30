@@ -56,6 +56,14 @@ type SoftLayerProps = {
   colors: Array<[string, number]>;
 };
 
+// 稳定引用：避免父组件因 active 状态重渲染时重建粒子缓冲与材质
+const SOFT_RADIUS_RANGE: [number, number] = [12, 27];
+const SOFT_COLORS: Array<[string, number]> = [
+  ["#7CC4F2", 0.4],
+  ["#2E7BC4", 0.35],
+  ["#F4FAFF", 0.25],
+];
+
 function SoftLayer({ count, radiusRange, sizeScale, alpha = 0.5, spin = -0.013, zOffset = 0, colors }: SoftLayerProps) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -212,27 +220,44 @@ function RippleFx() {
   );
 }
 
+/** 首帧真正画完后通知外层，避免 chunk 未到/首帧未编译就提前淡入 */
+function ReadySignal({ onReady }: { onReady?: () => void }) {
+  const fired = useRef(false);
+  const frames = useRef(0);
+  useFrame(() => {
+    if (fired.current) return;
+    frames.current += 1;
+    if (frames.current < 2) return;
+    fired.current = true;
+    onReady?.();
+  });
+  return null;
+}
+
 /* ---------------- 场景入口 ---------------- */
 
-export default function HeroScene({ quality }: { quality: SceneQuality }) {
+export default function HeroScene({ quality, onReady }: { quality: SceneQuality; onReady?: () => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(true);
+  const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(true);
 
-  // 滚出视口 / 标签页隐藏 → 暂停渲染循环
+  // 滚出视口 / 标签页隐藏 → 暂停渲染循环（两个条件必须同时满足）
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), {
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
       threshold: 0.02,
     });
     observer.observe(el);
-    const onVisibility = () => setActive(!document.hidden);
+    const onVisibility = () => setPageVisible(!document.hidden);
+    onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
+  const active = inView && pageVisible;
 
   return (
     <div ref={wrapRef} className="absolute inset-0" aria-hidden>
@@ -246,20 +271,17 @@ export default function HeroScene({ quality }: { quality: SceneQuality }) {
           <ArmillaryLayer quality={quality} />
           <SoftLayer
             count={quality === "high" ? 520 : 320}
-            radiusRange={[12, 27]}
+            radiusRange={SOFT_RADIUS_RANGE}
             sizeScale={0.5}
             alpha={0.16}
             spin={-0.004}
             zOffset={-12}
-            colors={[
-              ["#7CC4F2", 0.4],
-              ["#2E7BC4", 0.35],
-              ["#F4FAFF", 0.25],
-            ]}
+            colors={SOFT_COLORS}
           />
         </InteractionRig>
         <InteractionUpdater />
         <RippleFx />
+        <ReadySignal onReady={onReady} />
       </Canvas>
     </div>
   );

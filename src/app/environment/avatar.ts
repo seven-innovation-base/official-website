@@ -1,7 +1,29 @@
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
-export type Character = "chibi" | "pianist";
+import { preloadAvatarBytes, type AvatarProgress, type Character } from "./avatarBytes";
+
+export type { Character } from "./avatarBytes";
+
+/** 等待共享下载完成，同时允许调用方通过 AbortSignal 提前放弃等待 */
+function raceAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
 export const gestures = {
   chibi: {
     Wave: "招手",
@@ -103,12 +125,13 @@ function extendWalk(model: T.Object3D, walk: T.AnimationClip, kind: Character) {
   }
 }
 
-export async function loadAvatar(kind: Character, signal: AbortSignal) {
-  const response = await fetch("/environment/avatars/" + kind + ".glb", { signal });
-  if (!response.ok) throw Error("模型读取失败");
-  const bytes = await response.arrayBuffer();
+export async function loadAvatar(kind: Character, signal: AbortSignal, onProgress?: AvatarProgress) {
+  // 模型已用 Meshopt 压缩，必须挂上本地解码器；未压缩的 GLB 同样可以正常解析
+  const bytes = await raceAbort(preloadAvatarBytes(kind, onProgress), signal);
   signal.throwIfAborted();
-  const { scene: model, animations } = await new GLTFLoader().parseAsync(bytes, "");
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const { scene: model, animations } = await loader.parseAsync(bytes, "");
   const walk = animations.find((clip) => clip.name === "Walk");
   if (walk) extendWalk(model, walk, kind);
   const group = new T.Group();
