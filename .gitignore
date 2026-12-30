@@ -10,6 +10,8 @@
 
 # misc
 .DS_Store
+# Local tour soundtrack (original hi-bitrate master stays local; 64k version ships with the site)
+/public/environment/audio/turtle-swim.mp3
 *.pem
 *.tsbuildinfo
 next-env.d.ts

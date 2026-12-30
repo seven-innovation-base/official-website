@@ -1,0 +1,1060 @@
+.starlit {
+  --gold: #f2d1a3;
+  --ink: #f9f6ff;
+  --muted: #b6b1c9;
+  --line: #d4c3ec37;
+  --glass: #211d35c9;
+  --tint: #efe4ff12;
+  --active: #f4d6ab17;
+  --pad: clamp(22px, 3.2vw, 76px);
+  --bottom: 24px;
+  --foot: 86px;
+  --top: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  isolation: isolate;
+  overflow: hidden;
+  background: #121020;
+  color: var(--ink);
+  font:
+    14px/1.5 "Microsoft YaHei",
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.045em;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+}
+body:has(.starlit) {
+  overflow: hidden;
+  margin: 0;
+}
+body:has(.starlit) > footer {
+  display: none;
+}
+.starlit *,
+.starlit *::after,
+.starlit *::before {
+  box-sizing: border-box;
+}
+.starlit [hidden] {
+  display: none !important;
+}
+.starlit h1,
+.starlit p,
+.starlit button,
+.starlit select,
+.starlit input {
+  padding: 0;
+  margin: 0;
+}
+.starlit button,
+.starlit select {
+  font: inherit;
+  line-height: 1;
+  background: transparent;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  letter-spacing: inherit;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+}
+.starlit button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.starlit button:not(:disabled):hover,
+.starlit button:focus-visible,
+.starlit select:hover {
+  background-color: var(--tint);
+  color: var(--ink);
+}
+.starlit :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.starlit button[aria-pressed="true"],
+.starlit button[aria-expanded="true"] {
+  color: var(--gold);
+  background-color: var(--active);
+}
+.starlit button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.starlit .sl-icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  display: block;
+}
+.starlit .sl-stage {
+  position: absolute;
+  inset: var(--top) 0 var(--foot);
+  display: flex;
+}
+.starlit .sl-live,
+.starlit .sl-reference {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.starlit .sl-live canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+.starlit .sl-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 43% 65% at 51% 46%, #4b406b 0%, #3b3158aa 42%, transparent 99%),
+    radial-gradient(ellipse 35% 50% at 70% 59%, #46334c99, transparent),
+    radial-gradient(ellipse 37% 58% at 29% 55%, #322e5f88, transparent),
+    linear-gradient(180deg, #121020, #1d192e 65%, #121020);
+}
+.starlit .sl-stardust {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  opacity: 0.83;
+}
+.starlit .sl-dial {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  height: 103%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  opacity: 0.83;
+}
+.starlit .sl-floor {
+  position: absolute;
+  width: min(96vw, 79vh);
+  left: 50%;
+  top: 97.5%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse 33% 24%, #0c071cf7, #150d26a9 51%, transparent),
+    radial-gradient(ellipse 50% 42%, #fdd4ab4d, #997cc847 58%, transparent);
+}
+.starlit .sl-floor svg {
+  display: block;
+  width: 100%;
+}
+.starlit .sl-title {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--pad) * 0.8);
+  pointer-events: none;
+}
+.starlit .sl-title div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    500 12px/1.3 Georgia,
+    serif;
+  letter-spacing: 0.26em;
+  color: var(--gold);
+}
+.starlit .sl-title i {
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.starlit .sl-title h1 {
+  font:
+    500 clamp(36px, 3.3vw, 64px)/1.22 "Songti SC",
+    STSong,
+    "SimSun",
+    serif;
+  letter-spacing: 0.11em;
+  margin: 10px 0 8px -0.055em;
+}
+.starlit .sl-title p {
+  font:
+    400 15px/1.5 "Songti SC",
+    STSong,
+    "SimSun",
+    serif;
+  letter-spacing: 0.35em;
+  color: var(--gold);
+}
+.starlit .sl-title b {
+  font: 14px/1 serif;
+}
+.starlit .sl-tools {
+  position: absolute;
+  top: calc(var(--pad) * 0.75);
+  right: calc(var(--pad) - 9px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.starlit .sl-tools button {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.starlit .sl-tools button:has(span) {
+  color: var(--ink);
+}
+.starlit .sl-tools button[aria-pressed="true"],
+.starlit .sl-tools button[aria-expanded="true"] {
+  color: var(--gold);
+}
+.starlit .sl-views {
+  position: absolute;
+  right: calc(var(--pad) - 10px);
+  top: calc(49% - 8px);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  color: var(--muted);
+}
+.starlit .sl-views button {
+  font-size: 13px;
+  padding: 13px 12px;
+  gap: 10px;
+  position: relative;
+}
+.starlit .sl-views button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.starlit .sl-footer {
+  pointer-events: none;
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.starlit .sl-controls,
+.starlit .sl-layers,
+.starlit .sl-alert {
+  pointer-events: auto;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(22px);
+  box-shadow:
+    0 12px 30px #04020d36,
+    inset 0 1px 0 #ffffff08;
+}
+.starlit .sl-controls {
+  width: clamp(486px, 43vw, 710px);
+  height: 62px;
+  padding: 9px 13px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.starlit .sl-controls[inert] {
+  opacity: 0.6;
+}
+.starlit .sl-switch {
+  border-radius: 10px;
+  background: #0b081c55;
+  padding: 3px;
+  white-space: nowrap;
+}
+.starlit .sl-switch button {
+  width: 49px;
+  height: 31px;
+  border-radius: 8px;
+}
+.starlit .sl-transport {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.starlit .sl-transport button {
+  height: 33px;
+  width: 29px;
+}
+.starlit .sl-transport button .sl-icon {
+  width: 17px;
+  height: 17px;
+}
+.starlit .sl-transport [data-op="play"] {
+  background: #f4d6ad;
+  color: #2b2336;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  box-shadow: 0 3px 14px #ffe6ca17;
+}
+.starlit .sl-transport [data-op="play"]:hover {
+  background: #ffebcc;
+  color: #191225;
+}
+.starlit .sl-progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.starlit .sl-progress input {
+  --at: 0%;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+  height: 34px;
+  min-width: 40px;
+  appearance: none;
+  background: linear-gradient(90deg, var(--gold) var(--at), var(--line) var(--at)) left center/100%
+    3px no-repeat;
+  accent-color: var(--gold);
+}
+.starlit .sl-progress input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.starlit .sl-progress input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  border: none;
+  border-radius: 50%;
+}
+.starlit .sl-progress output {
+  font:
+    12px/1 Consolas,
+    monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
+  min-width: 49px;
+  text-align: right;
+}
+.starlit .sl-speed {
+  position: relative;
+  flex: none;
+}
+.starlit .sl-speed select {
+  width: 67px;
+  height: 34px;
+  padding: 0 21px 0 6px;
+  text-align: right;
+  appearance: none;
+  color: var(--ink);
+  border-radius: 7px;
+  letter-spacing: 0;
+}
+.starlit .sl-speed option {
+  color: #eee9fc;
+  background: #211d35;
+}
+.starlit .sl-speed .sl-icon {
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  right: 4px;
+  top: 10px;
+  pointer-events: none;
+}
+.starlit .sl-info,
+.starlit .sl-tips {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1.95;
+  color: var(--muted);
+}
+.starlit .sl-info {
+  left: 0;
+}
+.starlit .sl-info strong {
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  margin-left: 4px;
+}
+.starlit .sl-tips {
+  right: 0;
+  text-align: right;
+}
+.starlit .sl-alert {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 6px 10px 6px 16px;
+  border-radius: 14px;
+  color: var(--muted);
+}
+.starlit .sl-alert button {
+  color: var(--gold);
+  padding: 8px;
+  margin-left: 4px;
+}
+.starlit .sl-layers {
+  z-index: 2;
+  position: absolute;
+  right: var(--pad);
+  top: calc(var(--pad) * 0.75 + 48px);
+  padding: 7px;
+  width: 190px;
+  border-radius: 15px;
+  max-height: calc(100% - 110px);
+  overflow: auto;
+}
+.starlit .sl-layers header,
+.starlit .sl-layers [data-layer] {
+  width: 100%;
+  height: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.starlit .sl-layers header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--ink);
+  padding-right: 3px;
+}
+.starlit .sl-layers header button {
+  width: 34px;
+  height: 34px;
+}
+.starlit .sl-layers [data-layer][aria-pressed="true"] {
+  background: none;
+  color: var(--ink);
+}
+.starlit .sl-layers [data-layer]:not(:disabled):hover {
+  background: var(--tint);
+}
+.starlit .sl-layers [data-layer][aria-pressed="true"] span {
+  color: var(--gold);
+}
+.starlit .sl-loading,
+.starlit .sl-renders {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.starlit .sl-loading {
+  flex-direction: column;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.starlit .sl-loading i {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: sl-loading 1s linear infinite;
+}
+@keyframes sl-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.starlit .sl-renders img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.starlit .sl-renders.sl-crop img {
+  height: 430%;
+  width: auto;
+  max-width: none;
+  position: absolute;
+  bottom: -3%;
+}
+.starlit.sl-clean {
+  --gold: #815534;
+  --ink: #282137;
+  --muted: #675e75;
+  --line: #59496f38;
+  --active: #ab7b4424;
+  --tint: #67517411;
+  --glass: #fffffff2;
+  background: #fff;
+  color-scheme: light;
+}
+.starlit.sl-clean .sl-sky {
+  display: none;
+}
+.starlit.sl-clean .sl-switch {
+  background: #4221630b;
+}
+.starlit.sl-clean .sl-controls,
+.starlit.sl-clean .sl-alert,
+.starlit.sl-clean .sl-layers {
+  box-shadow: 0 6px 26px #1f13390d;
+}
+.starlit.sl-compare {
+  --top: 75px;
+}
+.starlit.sl-compare .sl-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  top: calc(var(--pad) * 0.75);
+}
+.starlit.sl-compare .sl-title h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.starlit.sl-compare .sl-title p {
+  display: none;
+}
+.starlit.sl-compare .sl-stage {
+  margin: 0 104px;
+}
+.starlit.sl-compare .sl-reference {
+  border-left: 1px solid var(--line);
+}
+.starlit .sl-reference > div,
+.starlit .sl-reference img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  height: auto;
+}
+.starlit .sl-reference > div {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+.starlit .sl-comparison {
+  position: absolute;
+  inset: -15px 0 auto;
+  display: flex;
+  pointer-events: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.starlit .sl-comparison span {
+  width: 50%;
+  text-align: center;
+}
+.starlit.sl-detail:not(.sl-compare) .sl-sky {
+  overflow: hidden;
+}
+.starlit.sl-detail:not(.sl-compare) .sl-floor {
+  opacity: 0.52;
+}
+@media (min-width: 831px) and (min-aspect-ratio: 1/1) {
+  .starlit.sl-detail:not(.sl-compare) .sl-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #120f20aa, transparent 21%, transparent 79%, #120f20bb);
+  }
+  .starlit.sl-clean.sl-detail:not(.sl-compare) .sl-live::after {
+    background: linear-gradient(90deg, #ffffffea, transparent 21%, transparent 79%, #ffffffea);
+  }
+  .starlit.sl-detail:not(.sl-compare) .sl-views,
+  .starlit.sl-detail:not(.sl-compare) .sl-tools {
+    background: var(--glass);
+    border-radius: 12px;
+  }
+}
+@media (min-width: 1700px) {
+  .starlit.sl-compare {
+    --top: 104px;
+  }
+}
+@media (max-width: 950px) {
+  .starlit .sl-tips {
+    display: none;
+  }
+  .starlit .sl-info {
+    font-size: 10px;
+  }
+  .starlit .sl-controls {
+    width: 465px;
+    gap: 10px;
+  }
+}
+@media (max-width: 830px), (max-aspect-ratio: 1/1) {
+  .starlit,
+  .starlit.sl-compare {
+    --pad: 16px;
+    --top: calc(58px + env(safe-area-inset-top));
+    --foot: calc(163px + env(safe-area-inset-bottom));
+    --bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  .starlit .sl-title,
+  .starlit.sl-compare .sl-title {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    top: calc(14px + env(safe-area-inset-top));
+    height: 33px;
+  }
+  .starlit .sl-title div {
+    font-size: 10px;
+    display: grid;
+    gap: 2px;
+    letter-spacing: 0.13em;
+  }
+  .starlit .sl-title i {
+    display: none;
+  }
+  .starlit .sl-title h1,
+  .starlit.sl-compare .sl-title h1 {
+    font-size: 24px;
+    margin: 0;
+  }
+  .starlit .sl-title p {
+    font-size: 12px;
+    letter-spacing: 0.13em;
+  }
+  .starlit .sl-title b {
+    display: none;
+  }
+  .starlit .sl-tools {
+    top: calc(10px + env(safe-area-inset-top));
+    gap: 0;
+  }
+  .starlit .sl-tools span {
+    display: none;
+  }
+  .starlit .sl-tools button {
+    min-width: 37px;
+    height: 39px;
+    padding: 0 8px;
+  }
+  .starlit .sl-layers {
+    top: calc(54px + env(safe-area-inset-top));
+  }
+  .starlit .sl-views {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: calc(var(--foot) - 39px);
+    flex-direction: row;
+    width: min(100% - 16px, 525px);
+    gap: 2px;
+  }
+  .starlit .sl-views button {
+    flex: 1;
+    height: 37px;
+    padding: 0;
+    font-size: 13px;
+  }
+  .starlit .sl-views button[aria-pressed="true"]::before,
+  .starlit .sl-views .sl-icon {
+    display: none;
+  }
+  .starlit .sl-footer {
+    left: 12px;
+    right: 12px;
+  }
+  .starlit .sl-controls {
+    height: 85px;
+    width: min(100%, 515px);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0 2px;
+    padding: 7px 10px 5px;
+    border-radius: 16px;
+  }
+  .starlit .sl-transport {
+    justify-content: center;
+    gap: 3px;
+  }
+  .starlit .sl-switch {
+    justify-self: start;
+  }
+  .starlit .sl-switch button {
+    width: 39px;
+    height: 27px;
+    font-size: 12px;
+  }
+  .starlit .sl-progress {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0 4px;
+  }
+  .starlit .sl-speed {
+    justify-self: end;
+  }
+  .starlit .sl-info {
+    font-size: 10px;
+    display: flex;
+    gap: 12px;
+    bottom: -26px;
+    left: auto;
+    white-space: nowrap;
+    letter-spacing: 0.07em;
+  }
+  .starlit.sl-compare .sl-stage {
+    margin: 0;
+  }
+  .starlit.sl-compare .sl-title p {
+    display: none;
+  }
+  .starlit.sl-compare {
+    --top: calc(79px + env(safe-area-inset-top));
+  }
+  .starlit .sl-comparison {
+    top: -18px;
+  }
+  .starlit .sl-alert {
+    top: calc(54px + env(safe-area-inset-top));
+    padding: 2px 8px 2px 10px;
+    font-size: 12px;
+    z-index: 1;
+  }
+  .starlit[data-mode="fallback"] {
+    --top: calc(94px + env(safe-area-inset-top));
+  }
+  .starlit.sl-compare[data-mode="fallback"] {
+    --top: calc(112px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 359px) {
+  .starlit .sl-title p {
+    display: none;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .starlit,
+  .starlit.sl-compare {
+    --top: 0px;
+    --bottom: 10px;
+    --foot: 59px;
+    --pad: 14px;
+  }
+  .starlit .sl-title,
+  .starlit.sl-compare .sl-title {
+    top: 12px;
+    display: block;
+  }
+  .starlit .sl-title h1,
+  .starlit.sl-compare .sl-title h1 {
+    font-size: 22px;
+    margin: 5px 0;
+  }
+  .starlit .sl-title div {
+    display: flex;
+  }
+  .starlit .sl-title p,
+  .starlit .sl-tools span {
+    display: none;
+  }
+  .starlit .sl-tools {
+    top: 3px;
+    right: 8px;
+    gap: 0;
+  }
+  .starlit .sl-tools button {
+    min-width: 34px;
+    padding: 6px;
+  }
+  .starlit .sl-views {
+    left: auto;
+    right: 12px;
+    top: 47%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    width: auto;
+    gap: 2px;
+  }
+  .starlit .sl-views button {
+    height: auto;
+    padding: 0 12px;
+    min-height: clamp(26px, 8.8vh, 40px);
+    font-size: 12px;
+  }
+  .starlit .sl-views button::before,
+  .starlit .sl-views .sl-icon {
+    display: none;
+  }
+  .starlit .sl-info {
+    display: none;
+  }
+  .starlit .sl-controls {
+    display: flex;
+    gap: 7px;
+    width: min(98%, 480px);
+    height: 48px;
+    padding: 4px 10px;
+  }
+  .starlit .sl-transport [data-op="play"] {
+    height: 33px;
+    width: 33px;
+  }
+  .starlit .sl-switch button {
+    height: 28px;
+    font-size: 12px;
+    width: 39px;
+  }
+  .starlit .sl-progress {
+    gap: 5px;
+  }
+  .starlit .sl-progress output {
+    font-size: 11px;
+  }
+  .starlit .sl-alert {
+    top: 87px;
+    left: 14px;
+    transform: none;
+    width: 118px;
+    font-size: 11px;
+    white-space: normal;
+  }
+  .starlit.sl-compare .sl-stage {
+    margin: 0 82px;
+  }
+  .starlit.sl-compare .sl-tools {
+    flex-direction: column;
+    right: auto;
+    left: 10px;
+    top: 63px;
+  }
+  .starlit .sl-comparison {
+    top: 0;
+    font-size: 10px;
+  }
+  .starlit.sl-compare {
+    --top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starlit .sl-loading i {
+    animation: none;
+  }
+  .starlit button {
+    transition: none;
+  }
+}
+
+/* Keep the alignment controls separate from the time scrubber. */
+.starlit .sl-match {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  left: 50%;
+  top: calc(var(--pad) * 0.75);
+  transform: translateX(-50%);
+  padding: 3px;
+  border-radius: 11px;
+  background: #4332510b;
+  color: var(--muted);
+  font-size: 12px;
+}
+.starlit .sl-match button {
+  padding: 0 13px;
+  height: 30px;
+  border-radius: 8px;
+}
+.starlit .sl-match button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #30214720;
+}
+.starlit .sl-match label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 7px 0 13px;
+  white-space: nowrap;
+}
+.starlit .sl-match input {
+  width: 98px;
+  accent-color: var(--gold);
+  margin: 0;
+  padding: 0;
+  height: 27px;
+  cursor: pointer;
+}
+.starlit .sl-match output {
+  width: 33px;
+  font:
+    12px/1 Consolas,
+    monospace;
+  text-align: right;
+}
+.starlit.sl-overlay .sl-reference {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--ref-opacity, 0.45);
+  border: 0;
+  background: white;
+}
+.starlit .sl-renders img {
+  display: block;
+  width: auto;
+  height: var(--still-height, 100%);
+  max-width: none;
+  max-height: none;
+  position: absolute;
+  top: calc(50% + var(--still-offset, 0px));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+}
+.starlit[data-mode="loading"] .sl-loading {
+  background: radial-gradient(ellipse 180px 130px at 50% 50%, #171127de, transparent);
+}
+.starlit[data-mode="fallback"] .sl-alert {
+  z-index: 2;
+  top: 12px;
+}
+.starlit[data-mode="fallback"]:not(.sl-compare) {
+  --top: 68px;
+}
+.starlit.sl-compare[data-mode="fallback"] .sl-alert {
+  top: auto;
+  bottom: calc(var(--foot) + 3px);
+  left: var(--pad);
+  transform: none;
+}
+@media (min-width: 831px) and (max-width: 1180px) and (orientation: landscape) {
+  .starlit.sl-compare .sl-match {
+    left: 47%;
+  }
+  .starlit.sl-compare .sl-title div {
+    display: none;
+  }
+  .starlit.sl-compare .sl-tools span {
+    display: none;
+  }
+  .starlit.sl-compare .sl-tools button {
+    min-width: 37px;
+  }
+}
+@media (max-width: 830px), (max-aspect-ratio: 1/1) {
+  .starlit.sl-compare {
+    --top: calc(111px + env(safe-area-inset-top));
+  }
+  .starlit.sl-compare.sl-overlay {
+    --top: calc(93px + env(safe-area-inset-top));
+  }
+  .starlit .sl-match {
+    top: calc(53px + env(safe-area-inset-top));
+  }
+  .starlit .sl-match button {
+    height: 28px;
+    padding: 0 12px;
+  }
+  .starlit .sl-match label {
+    gap: 5px;
+    margin-left: 7px;
+  }
+  .starlit .sl-match input {
+    width: clamp(60px, 23vw, 116px);
+  }
+  .starlit[data-mode="fallback"]:not(.sl-compare) {
+    --top: calc(96px + env(safe-area-inset-top));
+  }
+  .starlit[data-mode="fallback"] .sl-alert {
+    top: calc(54px + env(safe-area-inset-top));
+    font-size: 12px;
+  }
+  .starlit.sl-compare[data-mode="fallback"] .sl-alert {
+    top: calc(92px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 8px;
+    max-width: 96vw;
+  }
+  .starlit.sl-compare[data-mode="fallback"] {
+    --top: calc(146px + env(safe-area-inset-top));
+  }
+  .starlit.sl-compare.sl-overlay[data-mode="fallback"] {
+    --top: calc(127px + env(safe-area-inset-top));
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .starlit.sl-compare,
+  .starlit.sl-compare.sl-overlay,
+  .starlit.sl-compare[data-mode="fallback"],
+  .starlit.sl-compare.sl-overlay[data-mode="fallback"] {
+    --top: 43px;
+  }
+  .starlit.sl-compare .sl-match {
+    top: 4px;
+    left: 50%;
+  }
+  .starlit.sl-compare .sl-match button {
+    height: 26px;
+  }
+  .starlit.sl-compare .sl-comparison {
+    top: -7px;
+  }
+  .starlit[data-mode="fallback"]:not(.sl-compare) {
+    --top: 0px;
+  }
+  .starlit[data-mode="fallback"] .sl-alert {
+    top: 92px;
+    left: 12px;
+    font-size: 11px;
+  }
+  .starlit.sl-compare[data-mode="fallback"] .sl-alert {
+    left: 5px;
+    top: auto;
+    bottom: calc(var(--foot) + 8px);
+    width: 78px;
+    transform: none;
+    padding: 7px;
+    white-space: normal;
+    font-size: 10px;
+  }
+  .starlit.sl-compare[data-mode="fallback"] .sl-alert button {
+    margin: 4px 0 0;
+    padding: 4px;
+  }
+  .starlit.sl-compare .sl-tools {
+    gap: 0;
+  }
+  .starlit.sl-compare .sl-tools button {
+    height: 31px;
+  }
+}

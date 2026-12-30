@@ -13,6 +13,7 @@ const heroEntries = [
   { href: "/oj/", label: "OJ 练习", badge: "仅校园网" },
   { href: "/members/", label: "团队成员" },
   { href: "/works/", label: "项目展示" },
+  { href: "/environment/", label: "基地环境" },
 ];
 
 /** 部门卡片：插画 + 一段式介绍（旧站文案风格） */
@@ -52,8 +53,11 @@ export default function HomePage() {
           {/* Logo（参照三院科协形态：悬于标题上方） */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo2.png"
+            src="/images/logo2.webp"
             alt="七院创新基地 Logo"
+            width={80}
+            height={80}
+            fetchPriority="high"
             className="animate-hero-float h-20 w-20 rounded-full bg-white/10 object-cover shadow-2xl shadow-black/40 ring-2 ring-white/30 backdrop-blur"
           />
           <h1 className="mt-7 bg-gradient-to-b from-white via-white to-slate-300/90 bg-clip-text text-4xl font-bold tracking-wide text-transparent drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)] sm:text-5xl md:text-6xl">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import MemberAvatar from "@/components/members/MemberAvatar";
 import Reveal from "@/components/site/Reveal";
 import { members, siteConfig, type Member } from "@/lib/content";
 
@@ -28,19 +29,7 @@ function MemberCard({ member }: { member: Member }) {
   return (
     <div className="group h-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10">
       <div className="flex items-center gap-4">
-        {avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={avatar}
-            alt={member.name}
-            loading="lazy"
-            className="h-16 w-16 rounded-full object-cover ring-2 ring-mist transition group-hover:ring-primary/30"
-          />
-        ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-mist text-2xl font-bold text-primary">
-            {member.name.charAt(0)}
-          </span>
-        )}
+        <MemberAvatar src={avatar} name={member.name} />
         <div className="min-w-0">
           <h3 className="text-lg font-bold text-ink">{member.name}</h3>
           {member.role && (
@@ -107,7 +96,7 @@ export default function MembersPage() {
             </Reveal>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {group.memberList.map((member, index) => (
-                <Reveal key={`${group.classOf}-${member.name}`} delay={groupIndex === 0 ? index * 80 : 0}>
+                <Reveal key={`${group.classOf}-${member.name}`} delay={groupIndex === 0 ? index * 35 : 0}>
                   <MemberCard member={member} />
                 </Reveal>
               ))}

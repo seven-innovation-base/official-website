@@ -9,7 +9,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: `${siteConfig.siteName} · ${siteConfig.tagline}`,
+    default: siteConfig.siteName,
     template: `%s · ${siteConfig.siteName}`,
   },
   description: `${siteConfig.fullName}官方网站。${siteConfig.tagline}。三大部门：软件部、大数据部、算法部。`,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     url: "/",
     siteName: siteConfig.siteName,
-    title: `${siteConfig.siteName} · ${siteConfig.tagline}`,
+    title: siteConfig.siteName,
     description: `${siteConfig.fullName}官方网站`,
     images: [{ url: "/videos/promo.jpg", width: 1280, height: 720, alt: siteConfig.siteName }],
   },

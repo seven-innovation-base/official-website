@@ -1,0 +1,183 @@
+body:has(.dragon) {
+  overflow: hidden;
+}
+.dragon {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  color: #fff7e9;
+  background: radial-gradient(ellipse 48% 73% at 50% 42%, #675785, #29233e 62%, #100e1d);
+  font:
+    14px "Microsoft YaHei",
+    sans-serif;
+}
+.dragon .stage,
+.dragon video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dragon header {
+  position: absolute;
+  top: 6%;
+  left: 4%;
+  pointer-events: none;
+}
+.dragon small {
+  color: #ebce9c;
+  letter-spacing: 2px;
+}
+.dragon h1 {
+  font:
+    32px Georgia,
+    serif;
+  letter-spacing: 3px;
+  margin: 10px 0;
+}
+.dragon p {
+  color: #cabeda;
+  font-size: 12px;
+}
+.dragon nav,
+.dragon .play {
+  position: absolute;
+  display: flex;
+  border: 1px solid #e7d4ff38;
+  background: #1a1429cd;
+  border-radius: 25px;
+  padding: 4px;
+  gap: 3px;
+}
+.dragon nav {
+  right: 4%;
+  top: 6%;
+}
+.dragon .play {
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dragon button {
+  cursor: pointer;
+  padding: 9px 15px;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+.dragon button:hover {
+  background: #ffffff25;
+}
+.dragon button[aria-pressed="true"],
+.dragon .play button:first-child {
+  background: #f5dfba;
+  color: #281f36;
+}
+.dragon input {
+  position: absolute;
+  left: 34%;
+  width: 32%;
+  bottom: calc(2% + 48px);
+  accent-color: #e9cc99;
+  cursor: pointer;
+}
+@media (max-width: 850px) {
+  .dragon header {
+    top: 2%;
+  }
+  .dragon h1 {
+    font-size: 18px;
+    margin: 2px;
+  }
+  .dragon small,
+  .dragon p {
+    display: none;
+  }
+  .dragon nav {
+    top: 1%;
+  }
+  .dragon button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .dragon input {
+    left: 15%;
+    width: 70%;
+  }
+}
+
+.dragon .stage {
+  height: calc(100% - 86px);
+  top: 10px;
+}
+.dragon input {
+  bottom: -17px;
+  accent-color: #dfbb87;
+}
+.dragon .play {
+  bottom: 10px;
+}
+.dragon nav {
+  flex-direction: column;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 7px;
+  border-radius: 14px;
+  gap: 6px;
+}
+.dragon nav button {
+  border-radius: 9px;
+}
+.dragon canvas {
+  position: relative;
+  touch-action: none;
+}
+.dragon .dial {
+  position: absolute;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.dragon input {
+  z-index: 1;
+}
+.dragon header {
+  top: 5%;
+}
+.dragon nav button:nth-child(5) {
+  order: -1;
+}
+.dragon nav button:first-child {
+  order: -2;
+}
+.dragon .stage:has(video) canvas {
+  display: none;
+}
+@media (max-width: 850px) {
+  .dragon .stage {
+    top: 54px;
+    height: calc(100% - 170px);
+  }
+  .dragon header {
+    top: 14px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  .dragon nav {
+    flex-direction: row;
+    top: auto;
+    bottom: 55px;
+    right: 50%;
+    transform: translateX(50%);
+    padding: 3px;
+    gap: 0;
+    white-space: nowrap;
+  }
+  .dragon input {
+    width: 76%;
+    left: 12%;
+    bottom: -19px;
+  }
+}
